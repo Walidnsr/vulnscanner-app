@@ -1,205 +1,94 @@
-# TEKTON - Web Vulnerability Scanner
+<p align="center">
+  <img src=".github/readme/banner.svg" alt="TEKTON Web Vulnerability Scanner" width="100%"/>
+</p>
 
-Platform automatisée de détection de vulnérabilités web pour applications et sites internet.
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white"/>
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white"/>
+  <img src="https://img.shields.io/badge/SQLite-better--sqlite3-003B57?style=for-the-badge&logo=sqlite&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Tailwind-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Azure-Terraform-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white"/>
+</p>
 
-**Master 2 Cloud Computing - Projet Académique**
-
-## Membres de l'équipe
-- **Eugene**
-- **Marlene**
-- **collins**
-- **Jessica**
-- **Walid**
-
-
----
-
-## Objectif du projet
-
-TEKTON est un scanner de vulnérabilités web conçu pour identifier automatiquement les failles de sécurité dans les applications web. Le projet vise à fournir une solution modulaire permettant de :
-
-1. **Découvrir les services exposés** - Identification des ports ouverts et services actifs
-2. **Identifier les technologies utilisées** - Détection des frameworks, serveurs, langages
-3. **Détecter les vulnérabilités XSS** - Tests de failles Cross-Site Scripting
-4. **Identifier les injections SQL** - Détection des vulnérabilités SQL Injection
-
-L'application offre une interface terminal rétro et une API REST pour l'intégration dans des workflows de sécurité existants.
+<p align="center">
+  <a href="#-aperçu">Aperçu</a> •
+  <a href="#-modules-de-détection">Modules</a> •
+  <a href="#-architecture">Architecture</a> •
+  <a href="#-api-rest">API</a> •
+  <a href="#-installation">Installation</a> •
+  <a href="#%EF%B8%8F-usage-éthique">Éthique</a>
+</p>
 
 ---
 
-## Technologies utilisées
+## 🛡️ Le projet
 
-| Composant | Technologie | Version |
-|-----------|------------|---------|
-| Framework Frontend/Backend | Next.js | 16.0.3 |
-| Langage | TypeScript | 5.x |
-| Base de données | SQLite (better-sqlite3) | 12.4.1 |
-| Client HTTP | Axios | 1.13.2 |
-| Parser HTML | Cheerio | 1.1.2 |
-| Styling | TailwindCSS | 4.x |
-| Identifiants uniques | Nanoid | 5.1.6 |
+**TEKTON** est une plateforme qui **détecte automatiquement les failles de sécurité** des applications web. Il suffit de saisir une URL : TEKTON cartographie les services exposés, identifie les technologies utilisées, puis teste les vulnérabilités les plus critiques (**XSS**, **injections SQL**…), avec un suivi du scan en temps réel.
 
----
+> 🎓 Projet académique, **Master 2 Cloud Computing**, réalisé en équipe de 5.
 
-## Structure du projet
+<p align="center">
+  <img src=".github/readme/tour.gif" alt="Visite animée de TEKTON" width="92%"/>
+</p>
 
-```
-vulnscanner/
-├── app/
-│   ├── api/
-│   │   └── scan/
-│   │       ├── route.ts              # API: POST /api/scan, GET /api/scan
-│   │       └── [id]/route.ts         # API: GET /api/scan/:id
-│   │
-│   ├── lib/
-│   │   ├── types.ts                  # Interfaces TypeScript
-│   │   ├── db.ts                     # Gestion base de données SQLite
-│   │   ├── scanner.ts                # Orchestrateur principal des scans
-│   │   └── scanners/
-│   │       ├── port-scanner.ts       # Module: Scan de ports
-│   │       ├── tech-detector.ts      # Module: Détection technologies
-│   │       ├── xss-scanner.ts        # Module: Détection XSS
-│   │       └── sqli-scanner.ts       # Module: Détection SQL Injection
-│   │
-│   ├── globals.css                   # Styles globaux (terminal rétro)
-│   ├── layout.tsx                    # Layout de l'application
-│   └── page.tsx                      # Interface utilisateur principale
-│
-├── public/                           # Ressources statiques
-├── test-scan.js                      # Script CLI de test
-├── package.json                      # Dépendances npm
-├── tsconfig.json                     # Configuration TypeScript
-├── next.config.ts                    # Configuration Next.js
-└── scans.db                          # Base de données (créée automatiquement)
-```
+## 🖼️ Aperçu
 
----
+<table>
+  <tr>
+    <td width="50%"><img src=".github/readme/shot-1.png" alt="Accueil"/><p align="center"><b>Accueil</b></p></td>
+    <td width="50%"><img src=".github/readme/shot-2.png" alt="Offres"/><p align="center"><b>Offres et jetons de scan</b></p></td>
+  </tr>
+  <tr>
+    <td><img src=".github/readme/shot-3.png" alt="Connexion"/><p align="center"><b>Connexion</b></p></td>
+    <td><img src=".github/readme/shot-4.png" alt="Inscription"/><p align="center"><b>Inscription</b></p></td>
+  </tr>
+</table>
 
-## Installation et lancement
+## 🔍 Modules de détection
 
-### Prérequis
+| | Module | Ce qu'il fait |
+|:-:|---|---|
+| 🌐 | **Port Scanner** | Scanne les ports TCP courants (21, 22, 80, 443, 3306…) avec repli sur `nmap` |
+| 🧬 | **Technology Detector** | Identifie serveurs, frameworks, langages et CMS (en-têtes HTTP et HTML) |
+| 💉 | **XSS Scanner** | Injecte des payloads dans les paramètres et formulaires |
+| 🗄️ | **SQLi Scanner** | Détecte les injections SQL (erreurs MySQL, PostgreSQL, MSSQL et time-based) |
+| 🔐 | **Security Headers** | Audite les en-têtes de sécurité HTTP |
+| 🕵️ | **Sensitive Files** | Recherche les fichiers sensibles et cachés exposés |
+| 🔑 | **Auth & Access** | Vérifie les contrôles d'authentification et d'accès |
 
-- **Node.js** version 18 ou supérieure
-- **npm** ou **yarn**
-- Système d'exploitation : Windows, Linux, ou macOS
+Le scan d'une cible volontairement vulnérable (`testphp.vulnweb.com`) détecte par exemple un **XSS réfléchi (HIGH)** et une **injection SQL (CRITICAL)**.
 
-### Installation
+## 🏗️ Architecture
 
-```bash
-# 1. Naviguer vers le dossier du projet
-cd vulnscanner
-
-# 2. Installer les dépendances
-npm install
-
-# 3. Lancer le serveur de développement
-npm run dev
+```mermaid
+flowchart LR
+    UI[🖥️ Interface Next.js] -->|POST /api/scan| API[⚙️ API Routes]
+    API --> ORC[🧠 Orchestrateur de scan]
+    ORC --> P[🌐 Ports]
+    ORC --> T[🧬 Technologies]
+    ORC --> X[💉 XSS]
+    ORC --> S[🗄️ SQLi]
+    ORC --> H[🔐 Headers & fichiers]
+    ORC --> DB[(SQLite)]
+    UI -->|GET /api/scan/:id| API
 ```
 
-L'application sera accessible sur **http://localhost:3000**
-
-### Commandes disponibles
-
-```bash
-# Développement
-npm run dev          # Lance le serveur de développement (port 3000)
-
-# Production
-npm run build        # Compile l'application pour production
-npm start            # Lance l'application en mode production
-
-# Tests
-node test-scan.js "URL"   # Teste le scanner en ligne de commande
-```
-
----
-
-## Utilisation
-
-### Interface Web
-
-1. Ouvrir le navigateur sur **http://localhost:3000**
-2. Saisir l'URL cible dans le champ prévu
-3. Cliquer sur le bouton **[SCAN]**
-4. Suivre la progression en temps réel dans le terminal
-5. Consulter les résultats à la fin du scan
-
-### Interface CLI (Ligne de commande)
-
-```bash
-node test-scan.js "http://testphp.vulnweb.com/listproducts.php?cat=1"
-```
-
-### URLs de test
-
-**Site vulnérable** (pour tests et démonstrations) :
-```
-http://testphp.vulnweb.com/listproducts.php?cat=1
-```
-
-**Site sécurisé** (baseline) :
-```
-http://example.com
-```
-
----
-
-## Modules de scanning
-
-### 1. Port Scanner
-**Responsable** : Bensk
-**Fichier** : `app/lib/scanners/port-scanner.ts`
-
-Scanne les ports TCP courants (21, 22, 80, 443, 3306, etc.) pour identifier les services exposés. Utilise `nmap` en fallback si disponible.
-
-### 2. Technology Detector
-**Responsable** : Eugene
-**Fichier** : `app/lib/scanners/tech-detector.ts`
-
-Identifie les technologies utilisées par analyse des en-têtes HTTP et parsing HTML : serveurs web, frameworks JavaScript, langages backend, CMS.
-
-### 3. XSS Scanner
-**Responsable** : Collins
-**Fichier** : `app/lib/scanners/xss-scanner.ts`
-
-Détecte les vulnérabilités Cross-Site Scripting (XSS) en injectant des payloads dans les paramètres URL et formulaires.
-
-### 4. SQL Injection Scanner
-**Responsable** : Marlene/Marie
-**Fichier** : `app/lib/scanners/sqli-scanner.ts`
-
-Identifie les vulnérabilités SQL Injection par injection de payloads et détection de messages d'erreur SQL (MySQL, PostgreSQL, MSSQL).
-
----
-
-## API REST
-
-### Démarrer un scan
+## 🔌 API REST
 
 ```http
 POST /api/scan
 Content-Type: application/json
 
-{
-  "url": "http://example.com"
-}
+{ "url": "http://example.com" }
 ```
-
-**Réponse** :
-```json
-{
-  "scanId": "abc123xyz",
-  "status": "pending"
-}
-```
-
-### Obtenir le statut d'un scan
 
 ```http
 GET /api/scan/{scanId}
 ```
 
-**Réponse** :
+<details>
+<summary><b>Exemple de réponse</b></summary>
+
 ```json
 {
   "scanId": "abc123xyz",
@@ -207,135 +96,50 @@ GET /api/scan/{scanId}
   "status": "completed",
   "progress": 100,
   "results": {
-    "ports": [
-      { "port": 80, "service": "HTTP", "state": "open" }
-    ],
-    "technologies": [
-      { "name": "nginx", "category": "server", "version": "1.19.0" }
-    ],
+    "ports": [{ "port": 80, "service": "HTTP", "state": "open" }],
+    "technologies": [{ "name": "nginx", "category": "server", "version": "1.19.0" }],
     "vulnerabilities": [
-      {
-        "type": "sqli",
-        "severity": "critical",
-        "title": "SQL Injection in URL Parameter",
-        "description": "...",
-        "location": "..."
-      }
+      { "type": "sqli", "severity": "critical", "title": "SQL Injection in URL Parameter" }
     ]
   }
 }
 ```
+</details>
 
----
-
-## Déploiement sur Azure
-
-Le projet est configuré pour être déployé sur Azure via Terraform (IaaS).
-
-### Étapes de déploiement
-
-1. **Build de production**
-   ```bash
-   npm run build
-   ```
-
-2. **Configuration Terraform**
-   - Infrastructure définie dans `/terraform`
-   - VM Ubuntu 22.04 LTS
-   - Network Security Group (ports 22, 80, 3000)
-
-3. **Déploiement**
-   ```bash
-   cd ../terraform
-   terraform init
-   terraform apply
-   ```
-
-4. **Configuration serveur**
-   - Installer Node.js et npm
-   - Cloner le dépôt
-   - Installer les dépendances
-   - Configurer nginx en reverse proxy
-   - Configurer PM2 pour la gestion des processus
-
----
-
-## Sécurité et conformité
-
-**Avertissement important** : Cet outil est conçu à des fins éducatives uniquement.
-
-### Règles d'utilisation
-
-- ✅ Utiliser uniquement sur des sites dont vous êtes propriétaire
-- ✅ Obtenir une autorisation écrite avant tout scan
-- ✅ Utiliser des environnements de test (testphp.vulnweb.com)
-- ❌ Ne jamais scanner des sites sans autorisation
-- ❌ Ne pas utiliser en production sans validation
-- ❌ Respecter les lois locales sur la cybersécurité
-
-### Conformité légale
-
-Ce projet s'inscrit dans le cadre d'un cursus Master 2 Cloud Computing et doit être utilisé conformément aux principes de l'ethical hacking et aux réglementations en vigueur.
-
----
-
-## Tests et validation
-
-### Test complet via CLI
+## 🚀 Installation
 
 ```bash
-node test-scan.js "http://testphp.vulnweb.com/listproducts.php?cat=1"
+git clone https://github.com/Walidnsr/vulnscanner-app.git
+cd vulnscanner-app
+cp .env.example .env.local
+npm install
+npm run dev
 ```
 
-**Résultat attendu** :
-- Port 80 (HTTP) ouvert
-- Technologies : nginx/1.19.0, PHP 5.6.40
-- Vulnérabilités : 2 trouvées
-  - XSS Reflected (HIGH)
-  - SQL Injection (CRITICAL)
+Ouvrir **http://localhost:3000**.
 
-### Test via interface web
+<details>
+<summary><b>☁️ Déploiement sur Azure (Terraform)</b></summary>
 
-1. Accéder à http://localhost:3000
-2. Entrer l'URL de test
-3. Cliquer sur [SCAN]
-4. Vérifier l'affichage en temps réel
-5. Valider la présence des 2 vulnérabilités
+1. `npm run build`
+2. Infrastructure Terraform : VM Ubuntu 22.04 LTS et Network Security Group (ports 22, 80, 3000)
+3. `terraform init && terraform apply`
+4. Serveur : Node.js, **nginx** en reverse proxy et **PM2** pour la gestion des processus
+</details>
 
----
+## ⚖️ Usage éthique
 
-## Développement
+> [!WARNING]
+> Cet outil est destiné à un usage **pédagogique** et aux **tests autorisés** uniquement.
 
-### Workflow Git
+- ✅ Scanner uniquement des sites dont vous êtes propriétaire, ou avec une autorisation écrite
+- ✅ Utiliser des environnements de test (`testphp.vulnweb.com`)
+- ❌ Ne jamais scanner un site sans autorisation
 
-```bash
-# Créer une branche de fonctionnalité
-git checkout -b feature/nom-fonctionnalite
+## 👥 Équipe
 
-# Commiter les modifications
-git add .
-git commit -m "Description de la modification"
+Eugene · Marlene · Collins · Jessica · **[Walid NASSIR ELHAK](https://github.com/Walidnsr)**
 
-# Pousser vers le dépôt
-git push origin feature/nom-fonctionnalite
-```
-
-### Améliorations futures
-
-- **Port Scanner** : Ajout du scanning UDP, détection des versions de services
-- **Tech Detector** : Identification CDN, détection d'outils analytics
-- **XSS Scanner** : DOM-based XSS, stored XSS, payloads polyglots
-- **SQLi Scanner** : Blind SQLi, time-based SQLi, union-based injection
-
----
-
-## Licence
-
-Projet académique - Master 2 Cloud Computing
-
----
-
-## Contact
-
-Pour toute question ou problème, contacter l'équipe de développement :
-- **Chef de projet** : Bensk
+<p align="center">
+  <a href="https://www.linkedin.com/in/walid-nassir-elhak-0a4870224/"><img src="https://img.shields.io/badge/LinkedIn-Walid_NASSIR_ELHAK-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white"/></a>
+</p>
